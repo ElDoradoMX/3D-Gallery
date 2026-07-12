@@ -1,0 +1,363 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.2">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!-- 1. Boundless, Full-Screen Canvas Stage --&gt;</p>
+<p class="p1">&lt;!-- Added a subtle white to light-gray radial gradient to the background here --&gt;</p>
+<p class="p1">&lt;div id="portfolio-globe-container" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; overflow: hidden; background: radial-gradient(circle at center, #ffffff 0%, #ebebeb 100%); z-index: 1; pointer-events: auto;"&gt;&lt;/div&gt;</p>
+<p class="p1">&lt;!-- 2. Include Three.js --&gt;</p>
+<p class="p1">&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1">&lt;!-- 3. Dynamic Context-Aware Grid Spherical Engine --&gt;</p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">(function() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- SAMPLE DATA WITH MIXED ASPECT RATIOS ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// aspect = width / height. 1.0 = square, &gt;1 = horizontal/landscape, &lt;1 = vertical/portrait</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const portfolioData = [</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/w/1000/q/75/i/N1811861532426762374442296629471/Insta-Slide-Big_01.png', link: '/Project-1', aspect: 4/3 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/w/2400/q/75/i/L1775899082572400644628369725663/NBATS-Slide_Big.jpg', link: '/Project-2', aspect: 600/900 }, <span class="Apple-converted-space">  </span>// vertical</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/w/2400/q/75/i/T1773649655849330131030492141791/Homeshake-Iphone-Screens-El-Dorado.png', link: '/Project-3', aspect: 900/600 }, <span class="Apple-converted-space">  </span>// horizontal</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/w/1080/q/75/i/T2294078700412551492367419791583/Doorways-Poster.gif', link: '/Project-4', aspect: 1 },<span class="Apple-converted-space">          </span>// square</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/w/1500/q/75/i/U1773643364089201702397755611359/Temptation-GIF.gif', link: '/Project-5', aspect: 500/900 }, <span class="Apple-converted-space">  </span>// tall vertical</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/w/1500/q/75/i/J1791713399491443008449612699871/6429a6bd2a46f3fbdd712880_UFC_ICONS_BLOG_HEADER.png', link: '/Project-6', aspect: 900/500 }, <span class="Apple-converted-space">  </span>// wide horizontal</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/w/900/q/75/i/B1791733874731728783472072153311/The209_capture_Legal_Black_2880_2880_Black.png', link: '/Project-7', aspect: 600/800 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://picsum.photos/seed/p8/800/600', link: '/Project-8', aspect: 800/600 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/R1791308814413925222264130066655/co_4_hustle_and_show_common.jpg', link: '/Project-9', aspect: 1 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://picsum.photos/seed/p10/450/900', link: '/Project-10', aspect: 450/900 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/H2609431309009700576708368095455/NBA-Slide.png', link: '/Project-11', aspect: 900/450 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/B1891985615171266784600186509535/AAA032.jpg', link: '/Project-12', aspect: 650/850 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/Y2024058554899594502937848928479/play_77b26ea4-c097-4a63-b5a8-311148836b80_super_bowl_lvi_capture_Legal_Black_2880_2880_Black.jpg', link: '/Project-13', aspect: 850/650 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/T1788397408995170444340662458591/Body-and-Soul-Vol.-II-Pink-Label.png', link: '/Project-14', aspect: 1 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://picsum.photos/seed/p15/550/900', link: '/Project-15', aspect: 550/900 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/O2017906743485391517665442748639/Bulls-SE-Art.png', link: '/Project-16', aspect: 900/550 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://picsum.photos/seed/p17/600/900', link: '/Project-17', aspect: 600/900 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/W1852367023224039991975305631967/Praxis-GIF_0014_Layer-10.png', link: '/Project-18', aspect: 900/600 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/A1892003299492961183662324668639/Tokyo2.jpg', link: '/Project-19', aspect: 1 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/C1791317711001890811275231189215/WNBA-Run-it-Back.png', link: '/Project-20', aspect: 500/900 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/P1791310104634545969731298744543/pa_5_GRG_Sue_Bird_rare.jpg', link: '/Project-21', aspect: 900/500 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/M1774128129378681904898682214623/Hypno-Eyes-eldorado.graphics.gif', link: '/Project-22', aspect: 650/850 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/Y1791726120753537864104307677407/play_HOLLY-HOLM_UFC-FIGHT-NIGHT-JUNE-17--2017_KOTKO_BaseSet_capture_Legal_Black_2880_2880_Black.png', link: '/Project-23', aspect: 850/650 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/A1797880272709075665718332446943/Buy-the-Ticket.png', link: '/Project-24', aspect: 1 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/B1810707795041111891366538205407/Desert-Daze-2017--gonzalosiphone_1451976574914834.jpg', link: '/Project-25', aspect: 600/900 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/R1791308194714004810065453078751/2023-NBA-All-Star-Game-Panel-Art.png', link: '/Project-26', aspect: 900/600 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/D1852367023316273712343853390047/Praxis-GIF_0019_Layer-5.png', link: '/Project-27', aspect: 450/900 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/Q2423987597862102676508769605855/Garden2.gif', link: '/Project-28', aspect: 900/450 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://picsum.photos/seed/p29/700/700', link: '/Project-29', aspect: 1 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/L1787982913127697896592930855135/3df0df189136431.65d4294b9e937.jpeg', link: '/Project-30', aspect: 550/900 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/S2494883016401791748399105923295/Topshot_logo_colour_cropped-1.gif', link: '/Project-31', aspect: 900/550 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/E1788395456850032099953653143775/Body---Soul-Pack.png', link: '/Project-32', aspect: 650/850 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/A1804467813299984682854953343199/NBA-Packs-Slide.png', link: '/Project-33', aspect: 850/650 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/C2294080257834260147517443627231/Agua-de-Vid.jpg', link: '/Project-34', aspect: 1 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/U1811888074340005390693543794911/Gimme-Danger-Poster.png', link: '/Project-35', aspect: 500/900 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://picsum.photos/seed/p36/900/500', link: '/Project-36', aspect: 900/500 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://picsum.photos/seed/p37/600/900', link: '/Project-37', aspect: 600/900 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://freight.cargo.site/t/original/i/N1852367023150253015680467425503/Praxis-GIF_0010_Layer-14.png', link: '/Project-38', aspect: 900/600 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://picsum.photos/seed/p39/700/700', link: '/Project-39', aspect: 1 },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{ url: 'https://picsum.photos/seed/p40/450/900', link: '/Project-40', aspect: 450/900 }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const container = document.getElementById('portfolio-globe-container');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!container) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const hiddenLink = document.createElement('a');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>hiddenLink.style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>container.appendChild(hiddenLink);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let animationFrameId = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const scene = new THREE.Scene();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 3000);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let targetCameraZ = 650;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>camera.position.z = targetCameraZ;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderer.setSize(window.innerWidth, window.innerHeight);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>container.appendChild(renderer.domElement);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const globeGroup = new THREE.Group();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>scene.add(globeGroup);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- GEOMETRIC EXPANSION LAYOUT CONSTANTS ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const baseRadius = 260;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let currentRadius = baseRadius; // This will change dynamically on animate loops</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const textureLoader = new THREE.TextureLoader();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const meshArray = [];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Fixed on-screen "area" so mixed aspect-ratio cards read as a consistent visual</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// size, regardless of whether they're tall, wide, or square.</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const cardArea = 84 * 63;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function makeCardGeometry(aspect) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const w = Math.sqrt(cardArea * aspect);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const h = Math.sqrt(cardArea / aspect);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return new THREE.PlaneGeometry(w, h);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const totalItems = portfolioData.length;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const ringsCount = 5;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const ringCapacities = [];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let capacitySum = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>for (let r = 0; r &lt; ringsCount; r++) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const phi = Math.PI * (r + 0.6) / (ringsCount + 0.2);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const ringRadius = baseRadius * Math.sin(phi);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ringCapacities.push(ringRadius);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>capacitySum += ringRadius;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let assignedCount = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const itemsPerRing = ringCapacities.map((cap, idx) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (idx === ringsCount - 1) return totalItems - assignedCount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const count = Math.round((cap / capacitySum) * totalItems);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>assignedCount += count;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return count;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let itemIndex = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>for (let r = 0; r &lt; ringsCount; r++) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const countInThisRing = itemsPerRing[r];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const phi = Math.PI * (r + 0.6) / (ringsCount + 0.2);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let j = 0; j &lt; countInThisRing; j++) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (itemIndex &gt;= totalItems) break;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const theta = (j / countInThisRing) * 2.0 * Math.PI;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const material = new THREE.MeshBasicMaterial({</p>
+<p class="p1"><span class="Apple-converted-space">                </span>side: THREE.DoubleSide,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>transparent: true,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>opacity: 0.95</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const itemData = portfolioData[itemIndex];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Start with a best-guess geometry (declared aspect, or square) so the</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// mesh exists immediately. The moment the real image loads, we throw</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// this away and rebuild the geometry from the image's true natural</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// width/height -- so the card's shape always matches the actual file,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// never a guessed or hardcoded ratio.</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const geometry = makeCardGeometry(itemData.aspect || 1);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const mesh = new THREE.Mesh(geometry, material);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>textureLoader.load(itemData.url, (texture) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>material.map = texture;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>material.needsUpdate = true;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const img = texture.image;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (img &amp;&amp; img.width &amp;&amp; img.height) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const realAspect = img.width / img.height;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const oldGeometry = mesh.geometry;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>mesh.geometry = makeCardGeometry(realAspect);</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>oldGeometry.dispose();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Store purely directional angles (Spherical coordinates) in userData</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// so we can reconstruct expanding positions dynamically on the fly</p>
+<p class="p1"><span class="Apple-converted-space">            </span>mesh.userData = {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>targetPath: itemData.link,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>isHovered: false,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>phi: phi,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>theta: theta</p>
+<p class="p1"><span class="Apple-converted-space">            </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>meshArray.push(mesh);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>globeGroup.add(mesh);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>itemIndex++;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let isDragging = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let previousMousePosition = { x: 0, y: 0 };</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let targetRotationX = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let targetRotationY = 0.0015;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let currentRotationX = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let currentRotationY = 0.0015;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const friction = 0.95;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const easeFactor = 0.12;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const raycaster = new THREE.Raycaster();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const mouseVector = new THREE.Vector2();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let mouseDownTime = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function onWheelScroll(e) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const speedFactor = targetCameraZ * 0.0015;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>targetCameraZ += e.deltaY * speedFactor;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>targetCameraZ = Math.max(0, Math.min(1600, targetCameraZ));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>container.addEventListener('wheel', onWheelScroll, { passive: false });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function onPointerDown(e) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>isDragging = true;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>mouseDownTime = Date.now();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const clientX = e.touches ? e.touches[0].clientX : e.clientX;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const clientY = e.touches ? e.touches[0].clientY : e.clientY;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>previousMousePosition = { x: clientX, y: clientY };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function onPointerMove(e) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const clientX = e.touches ? e.touches[0].clientX : e.clientX;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const clientY = e.touches ? e.touches[0].clientY : e.clientY;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (isDragging) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const deltaX = clientX - previousMousePosition.x;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const deltaY = clientY - previousMousePosition.y;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const insideFactor = (camera.position.z &lt; baseRadius) ? 0.0015 : 0.0035;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>targetRotationY = deltaX * insideFactor;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>targetRotationX = deltaY * insideFactor;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>previousMousePosition = { x: clientX, y: clientY };</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const rect = renderer.domElement.getBoundingClientRect();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>mouseVector.x = ((clientX - rect.left) / rect.width) * 2 - 1;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>mouseVector.y = -((clientY - rect.top) / rect.height) * 2 + 1;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>raycaster.setFromCamera(mouseVector, camera);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const intersects = raycaster.intersectObjects(meshArray);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>meshArray.forEach(m =&gt; m.userData.isHovered = false);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (intersects.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const hitMesh = intersects[0].object;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.body.style.cursor = 'pointer';</p>
+<p class="p1"><span class="Apple-converted-space">            </span>hitMesh.userData.isHovered = true;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.body.style.cursor = 'default';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function onPointerUp(e) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>isDragging = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const clickDuration = Date.now() - mouseDownTime;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (clickDuration &lt; 250) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>raycaster.setFromCamera(mouseVector, camera);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const intersects = raycaster.intersectObjects(meshArray);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (intersects.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>hiddenLink.setAttribute('href', intersects[0].object.userData.targetPath);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>hiddenLink.click();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>container.addEventListener('mousedown', onPointerDown);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>container.addEventListener('mousemove', onPointerMove);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('mouseup', onPointerUp);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>container.addEventListener('touchstart', onPointerDown, { passive: true });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>container.addEventListener('touchmove', onPointerMove, { passive: true });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('touchend', onPointerUp);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const onResize = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!document.getElementById('portfolio-globe-container')) return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>camera.aspect = window.innerWidth / window.innerHeight;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>camera.updateProjectionMatrix();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderer.setSize(window.innerWidth, window.innerHeight);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('resize', onResize);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function cleanupEngine() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (animationFrameId) cancelAnimationFrame(animationFrameId);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.removeEventListener('mouseup', onPointerUp);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.removeEventListener('touchend', onPointerUp);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.removeEventListener('resize', onResize);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>container.removeEventListener('wheel', onWheelScroll);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>meshArray.forEach(mesh =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>mesh.geometry.dispose();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (mesh.material.map) mesh.material.map.dispose();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>mesh.material.dispose();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderer.dispose();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (container.contains(renderer.domElement)) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>container.removeChild(renderer.domElement);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.body.style.cursor = 'default';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (window.Cargo) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.Cargo.Event.on('page_change', function() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>cleanupEngine();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const meshWorldPosition = new THREE.Vector3();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const originVector = new THREE.Vector3(0, 0, 0);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function animate() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!document.getElementById('portfolio-globe-container')) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>cleanupEngine();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>animationFrameId = requestAnimationFrame(animate);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentRotationY = THREE.MathUtils.lerp(currentRotationY, targetRotationY, easeFactor);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentRotationX = THREE.MathUtils.lerp(currentRotationX, targetRotationX, easeFactor);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>globeGroup.rotation.y += currentRotationY;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>globeGroup.rotation.x += currentRotationX;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>camera.position.z += (targetCameraZ - camera.position.z) * 0.08;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!isDragging) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>targetRotationY *= friction;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>targetRotationX *= friction;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (Math.abs(targetRotationY) &lt; 0.0005 &amp;&amp; camera.position.z &gt;= baseRadius) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>targetRotationY = 0.0008;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const cameraDistanceToCenter = camera.position.distanceTo(originVector);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const isInsideSphere = cameraDistanceToCenter &lt; baseRadius;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- SPATIAL RADIAL EXPANSION ENGINE ---</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Maps zoom depths from Z=650 down to Z=200. As you break into the shell,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// the rings breathe outward much more generously now, giving each card</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// noticeably more room to be seen clearly instead of feeling crowded.</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const zoomRangeStart = baseRadius * 2.5; // ~650</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const zoomRangeEnd = baseRadius * 0.75;<span class="Apple-converted-space">  </span>// ~195</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let expansionFactor = (camera.position.z - zoomRangeStart) / (zoomRangeEnd - zoomRangeStart);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>expansionFactor = Math.max(0, Math.min(1, expansionFactor)); // Bound 0 to 1</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Target dynamic radius expands smoothly as zoom transitions deeper.</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Increased from +65 to +160 for a much roomier spread once inside.</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const targetRadius = baseRadius + (expansionFactor * 160);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentRadius = THREE.MathUtils.lerp(currentRadius, targetRadius, 0.1);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const transitionStart = baseRadius;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const transitionEnd = baseRadius - 40;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>let backgroundBlendFactor = (transitionStart - cameraDistanceToCenter) / (transitionStart - transitionEnd);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>backgroundBlendFactor = Math.max(0, Math.min(1, backgroundBlendFactor));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Changed 0x000000 (black) to 0xe0e0e0 (light gray) to fade into grey when entering the shape</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (isInsideSphere) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>renderer.setClearColor(0xe0e0e0, backgroundBlendFactor);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>renderer.setClearColor(0xe0e0e0, 0.0);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const transitionStartDistance = baseRadius * 2.5;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const transitionEndDistance = baseRadius * 1.0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>let interiorBlendFactor = (camera.position.z - transitionEndDistance) / (transitionStartDistance - transitionEndDistance);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>interiorBlendFactor = Math.max(0, Math.min(1, interiorBlendFactor));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let i = 0; i &lt; meshArray.length; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const mesh = meshArray[i];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const phi = mesh.userData.phi;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const theta = mesh.userData.theta;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Compute dynamic updated coordinates based on current expansion calculation</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const meshX = currentRadius * Math.sin(phi) * Math.sin(theta);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const meshY = currentRadius * Math.cos(phi);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const meshZ = currentRadius * Math.sin(phi) * Math.cos(theta);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>mesh.position.set(meshX, meshY, meshZ);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Keep normal facing lookAt targets perfectly locked to center coordinates</p>
+<p class="p1"><span class="Apple-converted-space">            </span>mesh.lookAt(originVector);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>mesh.rotateY(Math.PI);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>mesh.getWorldPosition(meshWorldPosition);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const distanceToCamera = meshWorldPosition.distanceTo(camera.position);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (isInsideSphere) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (meshWorldPosition.z &gt; camera.position.z) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>mesh.material.opacity = THREE.MathUtils.lerp(0.0, 0.95, Math.min(1, (meshWorldPosition.z - camera.position.z) / 50));</p>
+<p class="p1"><span class="Apple-converted-space">                </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>mesh.material.opacity = 0.95;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (mesh.userData.isHovered) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>mesh.scale.lerp(new THREE.Vector3(1.32, 1.32, 1.32), 0.15);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>mesh.scale.lerp(new THREE.Vector3(1.2, 1.2, 1.2), 0.1);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const closeRange = camera.position.z - baseRadius;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const farRange = camera.position.z + baseRadius;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>let normDistance = (distanceToCamera - closeRange) / (farRange - closeRange);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>normDistance = Math.max(0, Math.min(1, normDistance));</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const baselineOpacity = Math.max(0.05, 1.0 - Math.pow(normDistance, 1.6));</p>
+<p class="p1"><span class="Apple-converted-space">                </span>mesh.material.opacity = THREE.MathUtils.lerp(0.95, baselineOpacity, interiorBlendFactor);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (distanceToCamera &lt; 90) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const clippingFade = Math.max(0, (distanceToCamera - 30) / 60);</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>mesh.material.opacity *= clippingFade;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (mesh.userData.isHovered) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>mesh.scale.lerp(new THREE.Vector3(1.25, 1.25, 1.25), 0.15);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const dynamicZoomScale = THREE.MathUtils.lerp(1.15, 0.85 - (normDistance * 0.15), interiorBlendFactor);</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>mesh.scale.lerp(new THREE.Vector3(dynamicZoomScale, dynamicZoomScale, dynamicZoomScale), 0.1);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderer.render(scene, camera);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>animate();</p>
+<p class="p1">})();</p>
+<p class="p1">&lt;/script&gt;</p>
+</body>
+</html>
