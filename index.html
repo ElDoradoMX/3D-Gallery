@@ -1,20 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Gallery</title>
+    <style>
+        body, html { margin: 0; padding: 0; overflow: hidden; width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+
 <!-- 1. Boundless, Full-Screen Canvas Stage -->
-<!-- Added a subtle white to light-gray radial gradient to the background here -->
 <div id="portfolio-globe-container" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; overflow: hidden; background: radial-gradient(circle at center, #ffffff 0%, #ebebeb 100%); z-index: 1; pointer-events: auto;"></div>
+
 <!-- 2. Include Three.js -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
 <!-- 3. Dynamic Context-Aware Grid Spherical Engine -->
 <script>
 (function() {
-    // --- SAMPLE DATA WITH MIXED ASPECT RATIOS ---
-    // aspect = width / height. 1.0 = square, >1 = horizontal/landscape, <1 = vertical/portrait
+    // --- SAMPLE DATA ---
     const portfolioData = [
         { url: 'https://freight.cargo.site/w/1000/q/75/i/N1811861532426762374442296629471/Insta-Slide-Big_01.png', link: '/Project-1', aspect: 4/3 },
-        { url: 'https://freight.cargo.site/w/2400/q/75/i/L1775899082572400644628369725663/NBATS-Slide_Big.jpg', link: '/Project-2', aspect: 600/900 },   // vertical
-        { url: 'https://freight.cargo.site/w/2400/q/75/i/T1773649655849330131030492141791/Homeshake-Iphone-Screens-El-Dorado.png', link: '/Project-3', aspect: 900/600 },   // horizontal
-        { url: 'https://freight.cargo.site/w/1080/q/75/i/T2294078700412551492367419791583/Doorways-Poster.gif', link: '/Project-4', aspect: 1 },          // square
-        { url: 'https://freight.cargo.site/w/1500/q/75/i/U1773643364089201702397755611359/Temptation-GIF.gif', link: '/Project-5', aspect: 500/900 },   // tall vertical
-        { url: 'https://freight.cargo.site/w/1500/q/75/i/J1791713399491443008449612699871/6429a6bd2a46f3fbdd712880_UFC_ICONS_BLOG_HEADER.png', link: '/Project-6', aspect: 900/500 },   // wide horizontal
+        { url: 'https://freight.cargo.site/w/2400/q/75/i/L1775899082572400644628369725663/NBATS-Slide_Big.jpg', link: '/Project-2', aspect: 600/900 },
+        { url: 'https://freight.cargo.site/w/2400/q/75/i/T1773649655849330131030492141791/Homeshake-Iphone-Screens-El-Dorado.png', link: '/Project-3', aspect: 900/600 },
+        { url: 'https://freight.cargo.site/w/1080/q/75/i/T2294078700412551492367419791583/Doorways-Poster.gif', link: '/Project-4', aspect: 1 },
+        { url: 'https://freight.cargo.site/w/1500/q/75/i/U1773643364089201702397755611359/Temptation-GIF.gif', link: '/Project-5', aspect: 500/900 },
+        { url: 'https://freight.cargo.site/w/1500/q/75/i/J1791713399491443008449612699871/6429a6bd2a46f3fbdd712880_UFC_ICONS_BLOG_HEADER.png', link: '/Project-6', aspect: 900/500 },
         { url: 'https://freight.cargo.site/w/900/q/75/i/B1791733874731728783472072153311/The209_capture_Legal_Black_2880_2880_Black.png', link: '/Project-7', aspect: 600/800 },
         { url: 'https://picsum.photos/seed/p8/800/600', link: '/Project-8', aspect: 800/600 },
         { url: 'https://freight.cargo.site/t/original/i/R1791308814413925222264130066655/co_4_hustle_and_show_common.jpg', link: '/Project-9', aspect: 1 },
@@ -50,32 +62,35 @@
         { url: 'https://picsum.photos/seed/p39/700/700', link: '/Project-39', aspect: 1 },
         { url: 'https://picsum.photos/seed/p40/450/900', link: '/Project-40', aspect: 450/900 }
     ];
+
     const container = document.getElementById('portfolio-globe-container');
     if (!container) return;
+
     const hiddenLink = document.createElement('a');
     hiddenLink.style.display = 'none';
     container.appendChild(hiddenLink);
+
     let animationFrameId = null;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 3000);
 
     let targetCameraZ = 650;
     camera.position.z = targetCameraZ;
+
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
+
     const globeGroup = new THREE.Group();
     scene.add(globeGroup);
-    // --- GEOMETRIC EXPANSION LAYOUT CONSTANTS ---
+
     const baseRadius = 260;
-    let currentRadius = baseRadius; // This will change dynamically on animate loops
+    let currentRadius = baseRadius;
     const textureLoader = new THREE.TextureLoader();
     const meshArray = [];
-
-    // Fixed on-screen "area" so mixed aspect-ratio cards read as a consistent visual
-    // size, regardless of whether they're tall, wide, or square.
     const cardArea = 84 * 63;
+
     function makeCardGeometry(aspect) {
         const w = Math.sqrt(cardArea * aspect);
         const h = Math.sqrt(cardArea / aspect);
@@ -84,15 +99,16 @@
 
     const totalItems = portfolioData.length;
     const ringsCount = 5;
-
     const ringCapacities = [];
     let capacitySum = 0;
+
     for (let r = 0; r < ringsCount; r++) {
         const phi = Math.PI * (r + 0.6) / (ringsCount + 0.2);
         const ringRadius = baseRadius * Math.sin(phi);
         ringCapacities.push(ringRadius);
         capacitySum += ringRadius;
     }
+
     let assignedCount = 0;
     const itemsPerRing = ringCapacities.map((cap, idx) => {
         if (idx === ringsCount - 1) return totalItems - assignedCount;
@@ -100,6 +116,7 @@
         assignedCount += count;
         return count;
     });
+
     let itemIndex = 0;
     for (let r = 0; r < ringsCount; r++) {
         const countInThisRing = itemsPerRing[r];
@@ -107,19 +124,11 @@
         for (let j = 0; j < countInThisRing; j++) {
             if (itemIndex >= totalItems) break;
             const theta = (j / countInThisRing) * 2.0 * Math.PI;
-            const material = new THREE.MeshBasicMaterial({
-                side: THREE.DoubleSide,
-                transparent: true,
-                opacity: 0.95
-            });
+            const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, opacity: 0.95 });
             const itemData = portfolioData[itemIndex];
-            // Start with a best-guess geometry (declared aspect, or square) so the
-            // mesh exists immediately. The moment the real image loads, we throw
-            // this away and rebuild the geometry from the image's true natural
-            // width/height -- so the card's shape always matches the actual file,
-            // never a guessed or hardcoded ratio.
             const geometry = makeCardGeometry(itemData.aspect || 1);
             const mesh = new THREE.Mesh(geometry, material);
+            
             textureLoader.load(itemData.url, (texture) => {
                 material.map = texture;
                 material.needsUpdate = true;
@@ -131,39 +140,30 @@
                     oldGeometry.dispose();
                 }
             });
-            // Store purely directional angles (Spherical coordinates) in userData
-            // so we can reconstruct expanding positions dynamically on the fly
-            mesh.userData = {
-                targetPath: itemData.link,
-                isHovered: false,
-                phi: phi,
-                theta: theta
-            };
 
+            mesh.userData = { targetPath: itemData.link, isHovered: false, phi: phi, theta: theta };
             meshArray.push(mesh);
             globeGroup.add(mesh);
             itemIndex++;
         }
     }
-    let isDragging = false;
-    let previousMousePosition = { x: 0, y: 0 };
 
-    let targetRotationX = 0;
-    let targetRotationY = 0.0015;
-    let currentRotationX = 0;
-    let currentRotationY = 0.0015;
-    const friction = 0.95;
-    const easeFactor = 0.12;
-    const raycaster = new THREE.Raycaster();
-    const mouseVector = new THREE.Vector2();
+    // --- INTERACTION LOGIC ---
+    let isDragging = false, previousMousePosition = { x: 0, y: 0 };
+    let targetRotationX = 0, targetRotationY = 0.0015, currentRotationX = 0, currentRotationY = 0.0015;
+    const friction = 0.95, easeFactor = 0.12;
+    const raycaster = new THREE.Raycaster(), mouseVector = new THREE.Vector2();
     let mouseDownTime = 0;
+
     function onWheelScroll(e) {
         e.preventDefault();
         const speedFactor = targetCameraZ * 0.0015;
         targetCameraZ += e.deltaY * speedFactor;
         targetCameraZ = Math.max(0, Math.min(1600, targetCameraZ));
     }
+    
     container.addEventListener('wheel', onWheelScroll, { passive: false });
+    
     function onPointerDown(e) {
         isDragging = true;
         mouseDownTime = Date.now();
@@ -171,6 +171,7 @@
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         previousMousePosition = { x: clientX, y: clientY };
     }
+
     function onPointerMove(e) {
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -189,159 +190,71 @@
         const intersects = raycaster.intersectObjects(meshArray);
         meshArray.forEach(m => m.userData.isHovered = false);
         if (intersects.length > 0) {
-            const hitMesh = intersects[0].object;
             document.body.style.cursor = 'pointer';
-            hitMesh.userData.isHovered = true;
+            intersects[0].object.userData.isHovered = true;
         } else {
             document.body.style.cursor = 'default';
         }
     }
+
     function onPointerUp(e) {
         isDragging = false;
-        const clickDuration = Date.now() - mouseDownTime;
-        if (clickDuration < 250) {
+        if (Date.now() - mouseDownTime < 250) {
             raycaster.setFromCamera(mouseVector, camera);
             const intersects = raycaster.intersectObjects(meshArray);
             if (intersects.length > 0) {
-                hiddenLink.setAttribute('href', intersects[0].object.userData.targetPath);
-                hiddenLink.click();
+                window.location.href = intersects[0].object.userData.targetPath;
             }
         }
     }
+
     container.addEventListener('mousedown', onPointerDown);
     container.addEventListener('mousemove', onPointerMove);
     window.addEventListener('mouseup', onPointerUp);
     container.addEventListener('touchstart', onPointerDown, { passive: true });
     container.addEventListener('touchmove', onPointerMove, { passive: true });
     window.addEventListener('touchend', onPointerUp);
-    const onResize = () => {
-        if (!document.getElementById('portfolio-globe-container')) return;
+
+    function onResize() {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
-    };
+    }
     window.addEventListener('resize', onResize);
-    function cleanupEngine() {
-        if (animationFrameId) cancelAnimationFrame(animationFrameId);
-        window.removeEventListener('mouseup', onPointerUp);
-        window.removeEventListener('touchend', onPointerUp);
-        window.removeEventListener('resize', onResize);
-        container.removeEventListener('wheel', onWheelScroll);
 
-        meshArray.forEach(mesh => {
-            mesh.geometry.dispose();
-            if (mesh.material.map) mesh.material.map.dispose();
-            mesh.material.dispose();
-        });
-        renderer.dispose();
-        if (container.contains(renderer.domElement)) {
-            container.removeChild(renderer.domElement);
-        }
-        document.body.style.cursor = 'default';
-    }
-    if (window.Cargo) {
-        window.Cargo.Event.on('page_change', function() {
-            cleanupEngine();
-        });
-    }
-    const meshWorldPosition = new THREE.Vector3();
-    const originVector = new THREE.Vector3(0, 0, 0);
     function animate() {
-        if (!document.getElementById('portfolio-globe-container')) {
-            cleanupEngine();
-            return;
-        }
         animationFrameId = requestAnimationFrame(animate);
         currentRotationY = THREE.MathUtils.lerp(currentRotationY, targetRotationY, easeFactor);
         currentRotationX = THREE.MathUtils.lerp(currentRotationX, targetRotationX, easeFactor);
         globeGroup.rotation.y += currentRotationY;
         globeGroup.rotation.x += currentRotationX;
         camera.position.z += (targetCameraZ - camera.position.z) * 0.08;
+        
         if (!isDragging) {
             targetRotationY *= friction;
             targetRotationX *= friction;
-            if (Math.abs(targetRotationY) < 0.0005 && camera.position.z >= baseRadius) {
-                targetRotationY = 0.0008;
-            }
         }
-        const cameraDistanceToCenter = camera.position.distanceTo(originVector);
-        const isInsideSphere = cameraDistanceToCenter < baseRadius;
-        // --- SPATIAL RADIAL EXPANSION ENGINE ---
-        // Maps zoom depths from Z=650 down to Z=200. As you break into the shell,
-        // the rings breathe outward much more generously now, giving each card
-        // noticeably more room to be seen clearly instead of feeling crowded.
-        const zoomRangeStart = baseRadius * 2.5; // ~650
-        const zoomRangeEnd = baseRadius * 0.75;  // ~195
-        let expansionFactor = (camera.position.z - zoomRangeStart) / (zoomRangeEnd - zoomRangeStart);
-        expansionFactor = Math.max(0, Math.min(1, expansionFactor)); // Bound 0 to 1
 
-        // Target dynamic radius expands smoothly as zoom transitions deeper.
-        // Increased from +65 to +160 for a much roomier spread once inside.
-        const targetRadius = baseRadius + (expansionFactor * 160);
-        currentRadius = THREE.MathUtils.lerp(currentRadius, targetRadius, 0.1);
-        const transitionStart = baseRadius;
-        const transitionEnd = baseRadius - 40;
+        const isInsideSphere = camera.position.distanceTo(new THREE.Vector3(0,0,0)) < baseRadius;
+        const zoomRangeStart = baseRadius * 2.5;
+        const zoomRangeEnd = baseRadius * 0.75;
+        let expansionFactor = Math.max(0, Math.min(1, (camera.position.z - zoomRangeStart) / (zoomRangeEnd - zoomRangeStart)));
+        currentRadius = THREE.MathUtils.lerp(currentRadius, baseRadius + (expansionFactor * 160), 0.1);
 
-        let backgroundBlendFactor = (transitionStart - cameraDistanceToCenter) / (transitionStart - transitionEnd);
-        backgroundBlendFactor = Math.max(0, Math.min(1, backgroundBlendFactor));
-        // Changed 0x000000 (black) to 0xe0e0e0 (light gray) to fade into grey when entering the shape
-        if (isInsideSphere) {
-            renderer.setClearColor(0xe0e0e0, backgroundBlendFactor);
-        } else {
-            renderer.setClearColor(0xe0e0e0, 0.0);
-        }
-        const transitionStartDistance = baseRadius * 2.5;
-        const transitionEndDistance = baseRadius * 1.0;
+        renderer.setClearColor(0xe0e0e0, isInsideSphere ? 1 : 0);
 
-        let interiorBlendFactor = (camera.position.z - transitionEndDistance) / (transitionStartDistance - transitionEndDistance);
-        interiorBlendFactor = Math.max(0, Math.min(1, interiorBlendFactor));
-        for (let i = 0; i < meshArray.length; i++) {
-            const mesh = meshArray[i];
-            const phi = mesh.userData.phi;
-            const theta = mesh.userData.theta;
-            // Compute dynamic updated coordinates based on current expansion calculation
-            const meshX = currentRadius * Math.sin(phi) * Math.sin(theta);
-            const meshY = currentRadius * Math.cos(phi);
-            const meshZ = currentRadius * Math.sin(phi) * Math.cos(theta);
-            mesh.position.set(meshX, meshY, meshZ);
-            // Keep normal facing lookAt targets perfectly locked to center coordinates
-            mesh.lookAt(originVector);
+        for (let mesh of meshArray) {
+            const { phi, theta } = mesh.userData;
+            mesh.position.set(currentRadius * Math.sin(phi) * Math.sin(theta), currentRadius * Math.cos(phi), currentRadius * Math.sin(phi) * Math.cos(theta));
+            mesh.lookAt(new THREE.Vector3(0,0,0));
             mesh.rotateY(Math.PI);
-            mesh.getWorldPosition(meshWorldPosition);
-            const distanceToCamera = meshWorldPosition.distanceTo(camera.position);
-            if (isInsideSphere) {
-                if (meshWorldPosition.z > camera.position.z) {
-                    mesh.material.opacity = THREE.MathUtils.lerp(0.0, 0.95, Math.min(1, (meshWorldPosition.z - camera.position.z) / 50));
-                } else {
-                    mesh.material.opacity = 0.95;
-                }
-
-                if (mesh.userData.isHovered) {
-                    mesh.scale.lerp(new THREE.Vector3(1.32, 1.32, 1.32), 0.15);
-                } else {
-                    mesh.scale.lerp(new THREE.Vector3(1.2, 1.2, 1.2), 0.1);
-                }
-            } else {
-                const closeRange = camera.position.z - baseRadius;
-                const farRange = camera.position.z + baseRadius;
-                let normDistance = (distanceToCamera - closeRange) / (farRange - closeRange);
-                normDistance = Math.max(0, Math.min(1, normDistance));
-                const baselineOpacity = Math.max(0.05, 1.0 - Math.pow(normDistance, 1.6));
-                mesh.material.opacity = THREE.MathUtils.lerp(0.95, baselineOpacity, interiorBlendFactor);
-                if (distanceToCamera < 90) {
-                    const clippingFade = Math.max(0, (distanceToCamera - 30) / 60);
-                    mesh.material.opacity *= clippingFade;
-                }
-                if (mesh.userData.isHovered) {
-                    mesh.scale.lerp(new THREE.Vector3(1.25, 1.25, 1.25), 0.15);
-                } else {
-                    const dynamicZoomScale = THREE.MathUtils.lerp(1.15, 0.85 - (normDistance * 0.15), interiorBlendFactor);
-                    mesh.scale.lerp(new THREE.Vector3(dynamicZoomScale, dynamicZoomScale, dynamicZoomScale), 0.1);
-                }
-            }
+            mesh.scale.lerp(mesh.userData.isHovered ? new THREE.Vector3(1.3, 1.3, 1.3) : new THREE.Vector3(1.2, 1.2, 1.2), 0.1);
         }
         renderer.render(scene, camera);
     }
     animate();
 })();
 </script>
+
+</body>
+</html>
